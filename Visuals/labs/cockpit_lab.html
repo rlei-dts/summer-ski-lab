@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cockpit Lab | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --accent: #818cf8;
+            --text: #f8fafc;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; text-align: center; }
+        h1 { font-size: 2rem; color: var(--accent); margin-bottom: 2rem; }
+        
+        .cockpit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+        .view-box { background: #0f172a; border-radius: 1rem; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05); }
+        .view-title { font-size: 0.7rem; text-transform: uppercase; color: #64748b; margin-top: 1rem; }
+        
+        canvas { width: 80%; height: 80%; }
+        
+        .controls { background: #0f172a; padding: 2rem; border-radius: 1rem; display: flex; gap: 2rem; justify-content: center; }
+        .control-group { text-align: left; }
+        label { display: block; font-size: 0.75rem; color: #64748b; margin-bottom: 0.5rem; }
+        input[type="range"] { accent-color: var(--accent); width: 150px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kinematic Cockpit (2D Projections)</h1>
+        
+        <div class="cockpit">
+            <div class="view-box">
+                <canvas id="topView"></canvas>
+                <div class="view-title">Top View (Yaw)</div>
+            </div>
+            <div class="view-box">
+                <canvas id="sideView"></canvas>
+                <div class="view-title">Side View (Pitch)</div>
+            </div>
+            <div class="view-box">
+                <canvas id="rearView"></canvas>
+                <div class="view-title">Rear View (Roll)</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Steering (Yaw)</label>
+                <input type="range" id="yawSlider" min="-45" max="45" value="0">
+            </div>
+            <div class="control-group">
+                <label>Fore/Aft (Pitch)</label>
+                <input type="range" id="pitchSlider" min="-20" max="20" value="0">
+            </div>
+            <div class="control-group">
+                <label>Edge (Roll)</label>
+                <input type="range" id="rollSlider" min="-60" max="60" value="0">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const views = {
+            top: document.getElementById('topView'),
+            side: document.getElementById('sideView'),
+            rear: document.getElementById('rearView')
+        };
+        
+        const sliders = {
+            yaw: document.getElementById('yawSlider'),
+            pitch: document.getElementById('pitchSlider'),
+            roll: document.getElementById('rollSlider')
+        };
+
+        function drawLine(canvas, angleDeg, color, type) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = 200;
+            canvas.height = 200;
+            const mid = 100;
+            const len = 70;
+            const rad = angleDeg * Math.PI / 180;
+            
+            ctx.clearRect(0, 0, 200, 200);
+            
+            // Draw axis
+            ctx.strokeStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(0, mid); ctx.lineTo(200, mid);
+            ctx.moveTo(mid, 0); ctx.lineTo(mid, 200);
+            ctx.stroke();
+
+            // Draw Ski segment
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            
+            let x1, y1, x2, y2;
+            if (type === 'top') {
+                x1 = mid - Math.cos(rad) * len;
+                y1 = mid - Math.sin(rad) * len;
+                x2 = mid + Math.cos(rad) * len;
+                y2 = mid + Math.sin(rad) * len;
+            } else if (type === 'side') {
+                x1 = mid - Math.cos(rad) * len;
+                y1 = mid + Math.sin(rad) * len;
+                x2 = mid + Math.cos(rad) * len;
+                y2 = mid - Math.sin(rad) * len;
+            } else {
+                // Rear view (Roll) - pivot is boots (bottom)
+                x1 = mid - Math.sin(rad) * len;
+                y1 = mid - Math.cos(rad) * len;
+                x2 = mid;
+                y2 = mid;
+                // Draw ground
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 2;
+                ctx.moveTo(0, mid); ctx.lineTo(200, mid);
+                ctx.stroke();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 8;
+            }
+
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            // Draw tip indicator
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(x1, y1, 4, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function update() {
+            drawLine(views.top, sliders.yaw.value, '#38bdf8', 'top');
+            drawLine(views.side, sliders.pitch.value, '#10b981', 'side');
+            drawLine(views.rear, sliders.roll.value, '#f43f5e', 'rear');
+            requestAnimationFrame(update);
+        }
+
+        update();
+    </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signal Filtering | Ski Dynamics Research Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --card-bg: #0f172a;
+            --accent: #22d3ee;
+            --text: #f8fafc;
+            --text-dim: #64748b;
+            --raw: #f43f5e;
+            --filtered: #22d3ee;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 3rem; }
+        h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--accent); }
+        section { background: var(--card-bg); padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; border: 1px solid rgba(255,255,255,0.05); }
+        h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent); }
+        .math { background: #000; padding: 1rem; border-radius: 0.5rem; font-family: 'JetBrains Mono'; color: var(--accent); font-size: 0.9rem; margin: 1rem 0; }
+
+        .lab-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        canvas { background: #000; border-radius: 0.5rem; width: 100%; height: 350px; }
+        
+        .controls { display: flex; flex-direction: column; gap: 1.5rem; }
+        .control-group label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-dim); }
+        .value { color: var(--accent); float: right; font-family: 'JetBrains Mono'; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+        .legend { display: flex; gap: 1.5rem; margin-top: 1rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+        .dot { width: 12px; height: 12px; border-radius: 2px; }
+
+        .tradeoff-box { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+        .tradeoff-card { padding: 1rem; border-radius: 0.5rem; background: rgba(255,255,255,0.03); }
+        .tradeoff-card h4 { font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-dim); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Digital Signal Filtering</h1>
+            <p style="color: var(--text-dim)">Isolating the human movement from the snow's chatter</p>
+        </header>
+
+        <section>
+            <h2>The Challenge: Snow is Noisy</h2>
+            <p>An IMU on a ski doesn't just feel the athlete's turns. It feels every ice crystal, every bump, and the mechanical vibration of the ski tip. This "Ice Chatter" is high-frequency noise that makes raw data unreadable for machine learning models.</p>
+            <div class="math">
+                Signal = Athletic_Motion (0.1 - 3.0 Hz) + Snow_Chatter (10 - 100 Hz)
+            </div>
+        </section>
+
+        <section>
+            <h2>Interactive Filter Lab</h2>
+            <p>Adjust the cutoff frequency and filter order below. Observe how the <strong>Blue</strong> line (Filtered) reacts to the <strong>Red</strong> line (Raw).</p>
+            
+            <div class="lab-grid">
+                <div>
+                    <canvas id="filterCanvas"></canvas>
+                    <div class="legend">
+                        <div class="legend-item"><div class="dot" style="background: var(--raw)"></div> Raw Accel (Noise)</div>
+                        <div class="legend-item"><div class="dot" style="background: var(--filtered)"></div> Filtered (Signal)</div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Cutoff Frequency <span class="value" id="cutoffVal">1.5Hz</span></label>
+                        <input type="range" id="cutoff" min="0.1" max="10" step="0.1" value="1.5">
+                    </div>
+                    <div class="control-group">
+                        <label>Filter Order <span class="value" id="orderVal">2</span></label>
+                        <input type="range" id="order" min="1" max="8" step="1" value="2">
+                    </div>
+                    <div class="control-group">
+                        <label>Noise Level <span class="value" id="noiseVal">Medium</span></label>
+                        <input type="range" id="noise" min="0" max="1" step="0.1" value="0.5">
+                    </div>
+                </div>
+            </div>
+
+            <div class="tradeoff-box">
+                <div class="tradeoff-card">
+                    <h4>The "Ideal" Filter</h4>
+                    <p style="font-size: 0.85rem">A low cutoff (e.g. 1Hz) creates a beautiful, smooth curve but introduces <strong>Phase Lag</strong>—the turn appears later than it actually happened.</p>
+                </div>
+                <div class="tradeoff-card">
+                    <h4>The "Aggressive" Filter</h4>
+                    <p style="font-size: 0.85rem">A high order (e.g. 8th) creates a sharper cut but can cause "ringing" and significant computational delay.</p>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>The Butterworth Advantage</h2>
+            <p>We use the <strong>Butterworth Filter</strong> because it is "maximally flat" in the passband. This means it doesn't distort the amplitude of the athletic movement we care about.</p>
+            <div class="math">
+                // Normalized Frequency calculation<br>
+                Wn = Cutoff_Hz / (Sampling_Rate / 2)
+            </div>
+            <p><strong>Pro Tip:</strong> To solve the Lag problem, we use <code>filtfilt</code>. This runs the filter forward AND backward, mathematically canceling out the phase shift. This is known as <strong>Zero-Phase Filtering</strong>.</p>
+        </section>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('filterCanvas');
+        const ctx = canvas.getContext('2d');
+        const cutoffSlider = document.getElementById('cutoff');
+        const orderSlider = document.getElementById('order');
+        const noiseSlider = document.getElementById('noise');
+
+        const cutoffVal = document.getElementById('cutoffVal');
+        const orderVal = document.getElementById('orderVal');
+        const noiseVal = document.getElementById('noiseVal');
+
+        let data = [];
+        const nPoints = 200;
+        let time = 0;
+
+        // Simple Low-Pass Filter State
+        let filteredValue = 0;
+
+        function updateSliders() {
+            cutoffVal.innerText = cutoffSlider.value + 'Hz';
+            orderVal.innerText = orderSlider.value;
+            const nv = parseFloat(noiseSlider.value);
+            noiseVal.innerText = nv > 0.7 ? 'High' : (nv > 0.3 ? 'Medium' : 'Low');
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Set canvas size correctly
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+
+            const h = canvas.height;
+            const w = canvas.width;
+            const midY = h / 2;
+
+            // Generate next point
+            time += 0.1;
+            const signal = Math.sin(time) * 50;
+            const noise = (Math.random() - 0.5) * 100 * parseFloat(noiseSlider.value);
+            const raw = signal + noise;
+
+            // Simple exponential smoothing for demo (emulates a low pass)
+            // In a real lab we'd use Scipy, here we approximate the visual effect
+            const alpha = Math.min(1, parseFloat(cutoffSlider.value) / 10);
+            filteredValue = filteredValue + alpha * (raw - filteredValue);
+
+            data.push({raw, filtered: filteredValue});
+            if (data.length > nPoints) data.shift();
+
+            // Draw Raw
+            ctx.beginPath();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.5;
+            data.forEach((p, i) => {
+                const x = (i / nPoints) * w;
+                const y = midY - p.raw;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw Filtered
+            ctx.beginPath();
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 3;
+            ctx.globalAlpha = 1;
+            data.forEach((p, i) => {
+                const x = (i / nPoints) * w;
+                const y = midY - p.filtered;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            requestAnimationFrame(draw);
+        }
+
+        [cutoffSlider, orderSlider, noiseSlider].forEach(s => s.addEventListener('input', updateSliders));
+        updateSliders();
+        draw();
+    </script>
+</body>
+</html>

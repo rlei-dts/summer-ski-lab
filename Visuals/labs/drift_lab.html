@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Drift Sandbox | Ski Dynamics Lab</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #020617; color: #f8fafc; padding: 2rem; display: flex; flex-direction: column; align-items: center; }
+        .controls { background: #0f172a; padding: 2rem; border-radius: 1rem; margin-bottom: 2rem; width: 100%; max-width: 800px; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .chart-container { background: #0f172a; padding: 1rem; border-radius: 1rem; width: 100%; max-width: 800px; height: 400px; }
+        input[type=range] { width: 100%; accent-color: #f43f5e; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; color: #94a3b8; }
+        .val { color: #f43f5e; float: right; }
+    </style>
+</head>
+<body>
+    <h1>The Drift Sandbox</h1>
+    <div class="controls">
+        <div>
+            <label>Sensor Bias <span class="val" id="biasVal">0.05°/s</span></label>
+            <input type="range" id="bias" min="-0.5" max="0.5" step="0.01" value="0.05">
+        </div>
+        <div>
+            <label>Run Duration <span class="val" id="durVal">60s</span></label>
+            <input type="range" id="dur" min="10" max="300" step="10" value="60">
+        </div>
+    </div>
+    <div class="chart-container">
+        <canvas id="driftChart"></canvas>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('driftChart').getContext('2d');
+        let chart;
+
+        function updateChart() {
+            const bias = parseFloat(document.getElementById('bias').value);
+            const duration = parseInt(document.getElementById('dur').value);
+            document.getElementById('biasVal').innerText = bias + '°/s';
+            document.getElementById('durVal').innerText = duration + 's';
+
+            const labels = [];
+            const truth = [];
+            const drifting = [];
+            let currentDrift = 0;
+
+            for (let t = 0; t <= duration; t++) {
+                labels.push(t);
+                truth.push(0); // Assuming skier is stationary
+                currentDrift += bias;
+                drifting.push(currentDrift);
+            }
+
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'True Angle', data: truth, borderColor: '#10b981', borderWidth: 2, pointRadius: 0 },
+                        { label: 'Drifting Gyro', data: drifting, borderColor: '#f43f5e', borderWidth: 3, pointRadius: 0 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { title: { display: true, text: 'Calculated Angle (Degrees)', color: '#94a3b8' }, grid: { color: '#1e293b' } },
+                        x: { title: { display: true, text: 'Time (Seconds)', color: '#94a3b8' }, grid: { color: '#1e293b' } }
+                    },
+                    plugins: { legend: { labels: { color: '#f8fafc' } } }
+                }
+            });
+        }
+
+        document.querySelectorAll('input').forEach(i => i.addEventListener('input', updateChart));
+        updateChart();
+    </script>
+</body>
+</html>

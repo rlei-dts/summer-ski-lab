@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W2 Day 2: The Science of Smoothness | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #10b981;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { margin-bottom: 4rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; }
+        h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .breadcrumb { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; }
+        section { margin-bottom: 4rem; }
+        h2 { font-size: 1.5rem; color: var(--accent); margin-bottom: 1.5rem; border-left: 4px solid var(--accent); padding-left: 1rem; }
+        .math-block { background: #000; padding: 1.5rem; border-radius: 0.5rem; font-family: 'JetBrains Mono'; color: var(--accent); margin: 1rem 0; font-size: 1rem; }
+        .lab-link { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--accent); color: #000; padding: 0.75rem 1.5rem; border-radius: 0.5rem; text-decoration: none; font-weight: 700; margin: 1rem 0; }
+        ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+        li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="breadcrumb">Week 2 | Day 2</div>
+            <h1>The Science of Smoothness</h1>
+            <p style="color: var(--text-dim)">Measuring the fluidity of the master carver vs. the frantic beginner.</p>
+        </header>
+
+        <section id="theory">
+            <h2>BLOCK 1: Theory</h2>
+            <h3>1. What is Jerk?</h3>
+            <p>In the world of physics, we track the derivatives of position. While acceleration is how fast speed changes, <strong>Jerk</strong> is how fast <strong>acceleration</strong> changes.</p>
+            
+            <div class="math-block">
+                Jerk (j) = da / dt
+            </div>
+
+            <p>If an athlete is "Jerky," their acceleration graph looks like a series of jagged spikes. If they are "Smooth," the acceleration changes gracefully. High Jerk often indicates that the ski is "skidding" or the athlete is making sudden corrections.</p>
+
+            <h3>2. The Unit of Mastery</h3>
+            <p>We use <strong>RMS (Root Mean Square) Jerk</strong> to penalize large, sudden spikes more than small, smooth ones. In sports science, a low Jerk score is a universal indicator of expertise.</p>
+        </section>
+
+        <section id="deep-dive">
+            <h2>Visual Guide</h2>
+            <p>Experience how "jagged" movements multiply the forces felt by the body.</p>
+            <a href="../labs/smoothness_lab.html" class="lab-link">
+                Launch Jerk Simulator
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+        </section>
+
+        <section id="drills">
+            <h2>BLOCK 2: Drills (The Fluidity Score)</h2>
+            <p>Open <code>wk2_day2_smoothness.py</code>. Your goal is to identify which turns were "fluid" and which were "erratic."</p>
+            
+            <h3>1. Calculating the Derivative</h3>
+            <p>Use <code>numpy.diff()</code> on your Accel_Z signal. Notice how much noisier it is than the raw acceleration! (Derivatives amplify sensor noise).</p>
+
+            <h3>2. The Turn Score</h3>
+            <p>For each turn, calculate the Mean Absolute Jerk. Create a scatter plot correlating <strong>Turn Duration</strong> with <strong>Smoothness</strong>. Are longer turns inherently smoother?</p>
+        </section>
+
+        <section id="reflection">
+            <h2>BLOCK 3: Reflection (The Noise Trap)</h2>
+            <p>Because Jerk is a derivative, any tiny sensor error is multiplied. If our filters from Week 1 were too weak, our Jerk score will be dominated by "Ice Chatter," not the athlete's movement. How do we separate "Human Jerk" from "Snow Vibration"?</p>
+        </section>
+
+        <footer style="margin-top: 5rem; text-align: center; color: var(--text-dim); font-size: 0.8rem;">
+            &copy; 2026 Ski Dynamics Research Lab
+        </footer>
+    </div>
+</body>
+</html>

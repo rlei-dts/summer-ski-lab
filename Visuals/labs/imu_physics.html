@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMU Physics | Ski Dynamics Research Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+        }
+
+        section {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: #cbd5e1;
+        }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .math-block {
+            background: #000;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--accent);
+            margin: 1rem 0;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Sandbox Styles */
+        .sandbox {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .visual-area {
+            height: 400px;
+            background: #000;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .ski-container {
+            width: 300px;
+            height: 20px;
+            background: linear-gradient(90deg, #64748b, #94a3b8);
+            border-radius: 4px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            position: relative;
+        }
+
+        .ski-container::after {
+            content: 'FRONT';
+            position: absolute;
+            right: -60px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .vector-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .vector-stat {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-dim);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .value-display {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+            float: right;
+        }
+
+        .info-tag {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>IMU Physics Fundamentals</h1>
+            <p class="subtitle">Decoding the digital signature of alpine skiing</p>
+        </header>
+
+        <section id="intro">
+            <h2>The Silicon Athlete</h2>
+            <p>At the heart of our research is the <strong>Inertial Measurement Unit (IMU)</strong>. Unlike GPS which looks down from space, an IMU feels the world from the perspective of the ski. It is a tiny package of MEMS (Micro-Electro-Mechanical Systems) that measures the fundamental forces of motion.</p>
+            <div class="theory-grid">
+                <div>
+                    <div class="info-tag">LINEAR FORCES</div>
+                    <h3>The Accelerometer</h3>
+                    <p>Think of the accelerometer as a tiny weight suspended by springs. When you accelerate, the weight moves, compressing the springs. In skiing, it is the primary tool for measuring <strong>Vibration</strong> and <strong>Pressure</strong>.</p>
+                </div>
+                <div>
+                    <div class="info-tag">ANGULAR FORCES</div>
+                    <h3>The Gyroscope</h3>
+                    <p>The gyroscope measures how fast the ski is rotating. It doesn't know where it's pointing—it only knows how fast it's turning. It is the primary tool for measuring <strong>Edge Transitions</strong> and <strong>Rotation</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sandbox-section">
+            <h2>Interactive IMU Sandbox</h2>
+            <p>Tilt and rotate the ski below to see how the raw sensor vectors react. Notice how gravity (9.81 m/s²) "leaks" from one axis to another as you tilt.</p>
+            
+            <div class="sandbox">
+                <div class="visual-area">
+                    <div class="vector-overlay">
+                        <div class="vector-stat" style="color: var(--danger)">Accel X (Forward): <span id="ax-val">0.00</span> m/s²</div>
+                        <div class="vector-stat" style="color: var(--success)">Accel Y (Lateral): <span id="ay-val">0.00</span> m/s²</div>
+                        <div class="vector-stat" style="color: var(--accent)">Accel Z (Vertical): <span id="az-val">-9.81</span> m/s²</div>
+                        <br>
+                        <div class="vector-stat">Gyro Roll Rate: <span id="gx-val">0.0</span> °/s</div>
+                    </div>
+                    
+                    <div class="ski-container" id="ski"></div>
+                </div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Roll Angle (Edge) <span class="value-display" id="roll-disp">0°</span></label>
+                        <input type="range" id="roll-slider" min="-90" max="90" value="0">
+                        <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-dim);">Simulates the ski tilting onto its side.</p>
+                    </div>
+                    <div class="control-group">
+                        <label>Pitch Angle (Lean) <span class="value-display" id="pitch-disp">0°</span></label>
+                        <input type="range" id="pitch-slider" min="-30" max="30" value="0">
+                        <p style="font-size: 0.8rem; margin-top: 0.5rem; color: var(--text-dim);">Simulates leaning forward or back.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="math-deep-dive">
+            <h2>The Mathematics of Orientation</h2>
+            <p>When the ski is flat, the accelerometer feels 1G (9.81 m/s²) pulling straight down through the Z-axis. As we tilt the ski by angle &theta;, that force is decomposed across the axes using trigonometry:</p>
+            
+            <div class="math-block">
+                // The Gravity Leak Formula<br>
+                Accel_Z = -9.81 * cos(&theta;)<br>
+                Accel_Y = 9.81 * sin(&theta;)
+            </div>
+
+            <p>This is why we can use the accelerometer as a "Tilt Sensor." By measuring how much gravity is on the Y-axis vs the Z-axis, we can calculate the exact edge angle using the <strong>arctangent</strong> function.</p>
+            
+            <div class="math-block">
+                &theta;_edge = atan2(Accel_Y, Accel_Z)
+            </div>
+        </section>
+
+        <section id="pro-tip">
+            <h2 style="color: var(--success)">Forensic Insight</h2>
+            <p><strong>The Vibration Problem:</strong> Why don't we just use the accelerometer for everything? Because in a high-speed turn, the ski is chattering against the ice. This creates high-frequency "noise" that overwhelms the gravity vector. To find the truth, we must fuse this with the stable (but drifting) gyroscope.</p>
+        </section>
+    </div>
+
+    <script>
+        const ski = document.getElementById('ski');
+        const rollSlider = document.getElementById('roll-slider');
+        const pitchSlider = document.getElementById('pitch-slider');
+        
+        const rollDisp = document.getElementById('roll-disp');
+        const pitchDisp = document.getElementById('pitch-disp');
+        
+        const axVal = document.getElementById('ax-val');
+        const ayVal = document.getElementById('ay-val');
+        const azVal = document.getElementById('az-val');
+        const gxVal = document.getElementById('gx-val');
+
+        function update() {
+            const roll = parseInt(rollSlider.value);
+            const pitch = parseInt(pitchSlider.value);
+            
+            rollDisp.innerText = roll + '°';
+            pitchDisp.innerText = pitch + '°';
+            
+            // Update 3D Visual
+            // Note: In CSS, we rotate X for pitch and Y for roll (depending on axis setup)
+            // Here we'll use a simple representation
+            ski.style.transform = `rotateX(${roll}deg) rotateY(${pitch}deg)`;
+            
+            // Calculate Pseudo-Vectors
+            const g = 9.81;
+            const rRad = roll * Math.PI / 180;
+            const pRad = pitch * Math.PI / 180;
+            
+            // Gravity vector decomposition
+            const az = -(g * Math.cos(rRad) * Math.cos(pRad));
+            const ay = g * Math.sin(rRad);
+            const ax = g * Math.sin(pRad);
+            
+            axVal.innerText = ax.toFixed(2);
+            ayVal.innerText = ay.toFixed(2);
+            azVal.innerText = az.toFixed(2);
+            
+            // Simulate some "jitter" in the values to make it feel real
+            if (Math.random() > 0.8) {
+                const jitter = (Math.random() - 0.5) * 0.1;
+                axVal.innerText = (ax + jitter).toFixed(2);
+            }
+        }
+
+        rollSlider.addEventListener('input', update);
+        pitchSlider.addEventListener('input', update);
+        
+        update();
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smoothness Lab | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --accent: #10b981;
+            --text: #f8fafc;
+            --jerk: #f43f5e;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { font-size: 2rem; color: var(--accent); text-align: center; margin-bottom: 2rem; }
+        
+        .lab-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        canvas { background: #000; border-radius: 1rem; width: 100%; height: 400px; }
+        
+        .controls { background: #0f172a; padding: 2rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 2rem; }
+        .btn { padding: 1rem; border-radius: 0.5rem; border: none; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn-fluid { background: var(--accent); color: white; }
+        .btn-jerky { background: var(--jerk); color: white; }
+        
+        .metric { text-align: center; }
+        .val { font-size: 2.5rem; font-family: 'JetBrains Mono'; font-weight: 800; display: block; }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fluidity vs. Jerk Simulation</h1>
+        
+        <div class="lab-grid">
+            <canvas id="jerkCanvas"></canvas>
+            <div class="controls">
+                <div class="metric">
+                    <span class="label">Jerk Score (Roughness)</span>
+                    <span class="val" id="jerkScore">0.00</span>
+                </div>
+                
+                <button class="btn btn-fluid" id="playFluid">Play Fluid Turn</button>
+                <button class="btn btn-jerky" id="playJerky">Play Jerky Turn</button>
+                
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 1rem;">
+                    <strong>Observation:</strong> Watch the White line (Acceleration). The Fluid turn is a smooth arc. The Jerky turn has sudden "corrections" that create massive spikes in the Red line (Jerk).
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('jerkCanvas');
+        const ctx = canvas.getContext('2d');
+        const jerkScore = document.getElementById('jerkScore');
+        
+        let data = [];
+        let mode = 'idle';
+        let time = 0;
+        let lastAccel = 0;
+
+        function animate() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const midY = h / 2;
+
+            let accel = 0;
+            if (mode === 'fluid') {
+                accel = Math.sin(time) * 100;
+            } else if (mode === 'jerky') {
+                accel = Math.sin(time) * 100;
+                // Add random "jerks"
+                if (Math.random() > 0.8) accel += (Math.random() - 0.5) * 80;
+            }
+
+            const jerk = (accel - lastAccel) * 10;
+            lastAccel = accel;
+            time += 0.05;
+
+            data.push({accel, jerk});
+            if (data.length > 200) data.shift();
+
+            // Draw Accel (White)
+            ctx.beginPath();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            data.forEach((p, i) => {
+                const x = (i / 200) * w;
+                const y = midY - p.accel;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw Jerk (Red)
+            ctx.beginPath();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.5;
+            data.forEach((p, i) => {
+                const x = (i / 200) * w;
+                const y = midY - p.jerk;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Calculate RMS Jerk for display
+            const rms = Math.sqrt(data.reduce((sum, p) => sum + p.jerk**2, 0) / data.length);
+            jerkScore.innerText = rms.toFixed(2);
+            jerkScore.style.color = rms > 30 ? '#f43f5e' : '#10b981';
+
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('playFluid').addEventListener('click', () => { mode = 'fluid'; data = []; time = 0; });
+        document.getElementById('playJerky').addEventListener('click', () => { mode = 'jerky'; data = []; time = 0; });
+
+        animate();
+    </script>
+</body>
+</html>

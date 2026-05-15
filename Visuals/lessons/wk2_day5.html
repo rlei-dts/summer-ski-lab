@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W2 Day 5: The Research Cockpit | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #818cf8;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { margin-bottom: 4rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2rem; }
+        h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .breadcrumb { font-size: 0.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem; }
+        section { margin-bottom: 4rem; }
+        h2 { font-size: 1.5rem; color: var(--accent); margin-bottom: 1.5rem; border-left: 4px solid var(--accent); padding-left: 1rem; }
+        .lab-link { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--accent); color: #000; padding: 0.75rem 1.5rem; border-radius: 0.5rem; text-decoration: none; font-weight: 700; margin: 1rem 0; }
+        ul { margin-left: 1.5rem; margin-bottom: 1rem; }
+        li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="breadcrumb">Week 2 | Day 5</div>
+            <h1>The Multi-Axis Research Cockpit</h1>
+            <p style="color: var(--text-dim)">Moving from line graphs to a 3-axis kinematic profile.</p>
+        </header>
+
+        <section id="theory">
+            <h2>BLOCK 1: Theory</h2>
+            <h3>1. The 3-Axis Kinematic Profile</h3>
+            <p>A ski is a complex 3D object. To understand the relationship between <strong>Steering</strong> and <strong>Edging</strong>, we need to see the motion from all directions simultaneously.</p>
+            <ul>
+                <li><strong>Top View (Yaw):</strong> Shows the steering angle—how the ski rotates horizontally.</li>
+                <li><strong>Side View (Pitch):</strong> Shows the fore/aft balance—how the skier leans over the tips or tails.</li>
+                <li><strong>Rear View (Roll):</strong> Shows the edge angle—the primary driver of centripetal force.</li>
+            </ul>
+        </section>
+
+        <section id="deep-dive">
+            <h2>Visual Guide</h2>
+            <p>Preview the 3-axis projection before you build it in Python.</p>
+            <a href="../labs/cockpit_lab.html" class="lab-link">
+                Launch Cockpit Preview
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+        </section>
+
+        <section id="drills">
+            <h2>BLOCK 2: Drills (The 1x3 Cockpit)</h2>
+            <p>Open <code>wk2_day5_cockpit.py</code>. Your final goal for Week 2 is a synchronized animation that displays the ski from these three unique perspectives.</p>
+            
+            <h3>1. The Layout</h3>
+            <p>Create a plot with three subplots in a 1x3 grid. Each axis must be "Equal" aspect ratio so the ski doesn't look stretched.</p>
+
+            <h3>2. The Animation Loop</h3>
+            <p>Update your Matplotlib <code>FuncAnimation</code> loop. For every frame, calculate the $[X, Y]$ coordinates for all three projections and update the lines.</p>
+        </section>
+
+        <section id="reflection">
+            <h2>BLOCK 3: Reflection (Data Overload)</h2>
+            <p>Now that you see all 3 views, which one shows "Control" the best? Why is seeing the Top View steering so different from seeing the Rear View edging? Could a coach use this to detect if a student is "skidding" their turns?</p>
+        </section>
+
+        <footer style="margin-top: 5rem; text-align: center; color: var(--text-dim); font-size: 0.8rem;">
+            &copy; 2026 Ski Dynamics Research Lab
+        </footer>
+    </div>
+</body>
+</html>

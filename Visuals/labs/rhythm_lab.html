@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metronome Lab | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --accent: #38bdf8;
+            --text: #f8fafc;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 900px; margin: 0 auto; text-align: center; }
+        h1 { font-size: 2rem; color: var(--accent); margin-bottom: 2rem; }
+        
+        .lab-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        .visual-area { background: #0f172a; border-radius: 1rem; height: 400px; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .metronome-arm { width: 4px; height: 150px; background: white; transform-origin: bottom center; transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .metronome-arm::after { content: ''; position: absolute; top: 20px; left: -8px; width: 20px; height: 20px; background: var(--accent); border-radius: 4px; }
+        
+        .controls { background: #0f172a; padding: 2rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 1.5rem; text-align: left; }
+        .btn { padding: 1rem; border-radius: 0.5rem; border: none; font-weight: 800; cursor: pointer; transition: 0.2s; background: var(--accent); color: #000; }
+        
+        .metric { margin-bottom: 1rem; }
+        .val { font-size: 2rem; font-family: 'JetBrains Mono'; font-weight: 800; display: block; color: var(--accent); }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #64748b; }
+        
+        .status-light { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.5rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Rhythm & The Temporal Pulse</h1>
+        
+        <div class="lab-grid">
+            <div class="visual-area">
+                <div class="metronome-arm" id="arm"></div>
+                <div style="position: absolute; bottom: 100px; font-size: 0.8rem; color: #334155; text-transform: uppercase; letter-spacing: 0.2em;">The Cadence of Carving</div>
+            </div>
+            <div class="controls">
+                <div class="metric">
+                    <span class="label">Consistency (CV)</span>
+                    <span class="val" id="cvVal">0.00</span>
+                </div>
+                
+                <div class="metric">
+                    <span class="label">Status</span>
+                    <div style="display: flex; align-items: center;">
+                        <span class="status-light" id="statusLight" style="background: #10b981;"></span>
+                        <span id="statusText">Metronomic</span>
+                    </div>
+                </div>
+
+                <button class="btn" id="toggleMode">Switch to Reactive Mode</button>
+                
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 1rem;">
+                    <strong>Mastery Insight:</strong> Elite skiers set the pace. Beginners react to the slope. Watch how the timing shifts in Reactive mode—the unpredictable "pulse" makes coordination nearly impossible.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const arm = document.getElementById('arm');
+        const cvVal = document.getElementById('cvVal');
+        const statusLight = document.getElementById('statusLight');
+        const statusText = document.getElementById('statusText');
+        const toggleBtn = document.getElementById('toggleMode');
+
+        let isRhythmic = true;
+        let durations = [];
+        let lastBeatTime = Date.now();
+
+        function beat() {
+            const now = Date.now();
+            const duration = (now - lastBeatTime) / 1000;
+            if (duration > 0.1) {
+                durations.push(duration);
+                if (durations.length > 20) durations.shift();
+                
+                // Calculate CV
+                const mean = durations.reduce((a, b) => a + b, 0) / durations.length;
+                const std = Math.sqrt(durations.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / durations.length);
+                const cv = std / mean;
+                
+                cvVal.innerText = cv.toFixed(3);
+                if (cv < 0.1) {
+                    statusLight.style.background = '#10b981';
+                    statusText.innerText = 'Metronomic';
+                } else if (cv < 0.2) {
+                    statusLight.style.background = '#f59e0b';
+                    statusText.innerText = 'Wandering';
+                } else {
+                    statusLight.style.background = '#f43f5e';
+                    statusText.innerText = 'Chaotic';
+                }
+            }
+            lastBeatTime = now;
+
+            // Animate Arm
+            const side = Math.random() > 0.5 ? 45 : -45;
+            arm.style.transform = `rotate(${side}deg)`;
+
+            // Schedule next beat
+            let nextInterval = 1000;
+            if (!isRhythmic) {
+                nextInterval = 500 + Math.random() * 1500;
+            }
+            setTimeout(beat, nextInterval);
+        }
+
+        toggleBtn.addEventListener('click', () => {
+            isRhythmic = !isRhythmic;
+            toggleBtn.innerText = isRhythmic ? 'Switch to Reactive Mode' : 'Switch to Rhythmic Mode';
+            durations = [];
+        });
+
+        beat();
+    </script>
+</body>
+</html>

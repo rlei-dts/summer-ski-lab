@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markov Lab | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --stable: #10b981;
+            --unstable: #f43f5e;
+            --accent: #8b5cf6;
+            --text: #f8fafc;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { font-size: 2rem; color: var(--accent); text-align: center; margin-bottom: 2rem; }
+        
+        .lab-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        .visual-area { background: #0f172a; border-radius: 1rem; height: 400px; position: relative; border: 1px solid rgba(255,255,255,0.05); }
+        
+        .state { position: absolute; width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 4px solid; transition: 0.3s; }
+        #stateS { top: 140px; left: 80px; border-color: var(--stable); background: rgba(16, 185, 129, 0.1); color: var(--stable); }
+        #stateU { top: 140px; right: 80px; border-color: var(--unstable); background: rgba(244, 63, 94, 0.1); color: var(--unstable); }
+        .active { transform: scale(1.2); box-shadow: 0 0 30px currentColor; }
+        
+        .skier-dot { position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 10; box-shadow: 0 0 15px white; }
+
+        .controls { background: #0f172a; padding: 2rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 1.5rem; text-align: left; }
+        .metric { margin-bottom: 1rem; }
+        .val { font-size: 1.5rem; font-family: 'JetBrains Mono'; font-weight: 800; display: block; color: var(--accent); }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #64748b; }
+        
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Markov State Transition Explorer</h1>
+        
+        <div class="lab-grid">
+            <div class="visual-area" id="visualArea">
+                <div class="state" id="stateS">STABLE (S)</div>
+                <div class="state" id="stateU">UNSTABLE (U)</div>
+                <div class="skier-dot" id="skier"></div>
+                
+                <svg width="100%" height="100%" style="position: absolute; pointer-events: none;">
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                            <polygon points="0 0, 10 3.5, 0 7" fill="#334155" />
+                        </marker>
+                    </defs>
+                    <path d="M 200 200 L 400 200" stroke="#334155" stroke-width="2" marker-end="url(#arrowhead)" />
+                    <path d="M 400 180 L 200 180" stroke="#334155" stroke-width="2" marker-end="url(#arrowhead)" />
+                </svg>
+            </div>
+            <div class="controls">
+                <div class="metric">
+                    <span class="label">Stability (P(S &rarr; S))</span>
+                    <input type="range" id="pSS" min="0" max="100" value="90">
+                    <span class="val" id="pSSVal">0.90</span>
+                </div>
+                
+                <div class="metric">
+                    <span class="label">Recovery (P(U &rarr; S))</span>
+                    <input type="range" id="pUS" min="0" max="100" value="40">
+                    <span class="val" id="pUSVal">0.40</span>
+                </div>
+
+                <div style="font-size: 0.8rem; color: #64748b; border-top: 1px solid #1e293b; padding-top: 1rem;">
+                    <strong>Observe:</strong> Lowering the Stability probability makes the "Skier" jump to the Unstable state more often. This is how a Markov Chain models an erratic run.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const skier = document.getElementById('skier');
+        const stateS = document.getElementById('stateS');
+        const stateU = document.getElementById('stateU');
+        
+        const sliders = {
+            pSS: document.getElementById('pSS'),
+            pUS: document.getElementById('pUS')
+        };
+        const labels = {
+            pSS: document.getElementById('pSSVal'),
+            pUS: document.getElementById('pUSVal')
+        };
+
+        let currentState = 'S';
+        const positions = {
+            S: { x: 140, y: 200 },
+            U: { x: 500, y: 200 }
+        };
+
+        function updateSkier() {
+            const pos = positions[currentState];
+            skier.style.left = pos.x + 'px';
+            skier.style.top = pos.y + 'px';
+            
+            stateS.classList.toggle('active', currentState === 'S');
+            stateU.classList.toggle('active', currentState === 'U');
+        }
+
+        function transition() {
+            const pSS = sliders.pSS.value / 100;
+            const pUS = sliders.pUS.value / 100;
+            const rand = Math.random();
+
+            if (currentState === 'S') {
+                if (rand > pSS) currentState = 'U';
+            } else {
+                if (rand < pUS) currentState = 'S';
+            }
+            
+            updateSkier();
+            setTimeout(transition, 1000);
+        }
+
+        Object.keys(sliders).forEach(key => {
+            sliders[key].addEventListener('input', () => {
+                labels[key].innerText = (sliders[key].value / 100).toFixed(2);
+            });
+        });
+
+        updateSkier();
+        setTimeout(transition, 1000);
+    </script>
+</body>
+</html>

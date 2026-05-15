@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stability Lab | Ski Dynamics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --accent: #f59e0b;
+            --text: #f8fafc;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { font-size: 2rem; color: var(--accent); text-align: center; margin-bottom: 2rem; }
+        
+        .lab-grid { display: grid; grid-template-columns: 1fr 300px; gap: 2rem; }
+        canvas { background: #000; border-radius: 1rem; width: 100%; height: 400px; }
+        
+        .controls { background: #1e293b; padding: 2rem; border-radius: 1rem; display: flex; flex-direction: column; gap: 2rem; }
+        .btn { padding: 1rem; border-radius: 0.5rem; border: none; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn-carve { background: #10b981; color: white; }
+        .btn-skid { background: #f43f5e; color: white; }
+        
+        .metric { text-align: center; }
+        .val { font-size: 2.5rem; font-family: 'JetBrains Mono'; font-weight: 800; display: block; }
+        .label { font-size: 0.7rem; text-transform: uppercase; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Stability & Vibration Energy</h1>
+        
+        <div class="lab-grid">
+            <canvas id="stabilityCanvas"></canvas>
+            <div class="controls">
+                <div class="metric">
+                    <span class="label">Vibration Energy</span>
+                    <span class="val" id="energyScore">0.00</span>
+                </div>
+                
+                <button class="btn btn-carve" id="playCarve">Locked-in Carve</button>
+                <button class="btn btn-skid" id="playSkid">Icy Skid (Chatter)</button>
+                
+                <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 1rem;">
+                    <strong>Observation:</strong> The "Carve" has low variance (the line is tight). The "Skid" has massive variance (the line jumps wildly). This is how we detect equipment failure or poor edge tuning.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('stabilityCanvas');
+        const ctx = canvas.getContext('2d');
+        const energyScore = document.getElementById('energyScore');
+        
+        let data = [];
+        let mode = 'idle';
+        let time = 0;
+
+        function animate() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const w = canvas.width;
+            const h = canvas.height;
+            const midY = h / 2;
+
+            let base = Math.sin(time) * 50;
+            let noise = 0;
+
+            if (mode === 'carve') {
+                noise = (Math.random() - 0.5) * 5; // Low variance
+            } else if (mode === 'skid') {
+                noise = (Math.random() - 0.5) * 60; // High variance (Chatter)
+            }
+
+            const raw = base + noise;
+            time += 0.05;
+
+            data.push(raw);
+            if (data.length > 200) data.shift();
+
+            // Draw Signal (Amber)
+            ctx.beginPath();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            data.forEach((p, i) => {
+                const x = (i / 200) * w;
+                const y = midY - p;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Calculate Variance for display
+            if (data.length > 1) {
+                const mean = data.reduce((a, b) => a + b, 0) / data.length;
+                const variance = data.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / data.length;
+                energyScore.innerText = (variance / 10).toFixed(2);
+                energyScore.style.color = variance > 200 ? '#f43f5e' : '#10b981';
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('playCarve').addEventListener('click', () => { mode = 'carve'; data = []; time = 0; });
+        document.getElementById('playSkid').addEventListener('click', () => { mode = 'skid'; data = []; time = 0; });
+
+        animate();
+    </script>
+</body>
+</html>
